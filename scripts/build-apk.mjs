@@ -33,7 +33,7 @@ function assemble(cwd, test) {
 }
 
 // Сначала проверяем все файлы. Неверный versionCode не должен менять версию в package.json.
-export function planVersion(cwd, version) {
+export function planVersion(cwd, version, baseline = {}) {
   const changes = [];
   function edit(name, transform) {
     const file = join(cwd, name);
@@ -45,19 +45,23 @@ export function planVersion(cwd, version) {
     JSON.stringify(value, null, 2).replaceAll("\n", src.includes("\r\n") ? "\r\n" : "\n") +
     (src.match(/\r?\n$/)?.[0] ?? "");
   const current = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")).version;
-  const next = bump(current, version);
+  const next = bump(baseline.version ?? current, version);
   edit("package.json", (src) => json(src, { ...JSON.parse(src), version: next }));
   edit("package-lock.json", (src) => {
     const lock = JSON.parse(src);
     lock.version = lock.packages[""].version = next;
     return json(src, lock);
   });
-  edit("release.json", (src) => json(src, { ...JSON.parse(src), nativeVersion: next }));
+  edit("release.json", (src) => {
+    const config = JSON.parse(src);
+    if (baseline.repository) config.repository = baseline.repository;
+    return json(src, { ...config, nativeVersion: next });
+  });
   let code;
   edit("android/app/build.gradle", (src) => {
     const codeField = /^(\s*versionCode\s+)(\d+)\b/m;
     const nameField = /^(\s*versionName\s+)"[^"]+"/m;
-    code = Number(src.match(codeField)?.[2]);
+    code = Math.max(Number(src.match(codeField)?.[2]), baseline.code ?? 0);
     if (!Number.isInteger(code) || code < 1 || code >= 2100000000 || !nameField.test(src))
       throw Error("Проверь versionCode и versionName в android/app/build.gradle");
     return src
