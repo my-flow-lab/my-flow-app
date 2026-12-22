@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Робот</title>
+  <mask id="face">
+    <path d="M45 31V21A8 8 0 1 1 55 21V31H71Q85 31 85 45V49Q97 48 97 60Q97 72 85 71Q85 86 71 86H29Q15 86 15 71Q3 72 3 60Q3 48 15 49V45Q15 31 29 31Z" fill="white"/>
+    <path d="M-16 -4h9v7h-9zM7 -4h9v7H7zM-6 11h12" transform="translate(50 56) rotate(0)" fill="none" stroke="black" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </mask>
+  <rect width="100" height="100" fill="white" mask="url(#face)"/>
+</svg>

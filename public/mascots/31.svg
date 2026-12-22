@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Росток</title>
+  <mask id="face">
+    <path d="M46 37C44 30 19 38 17 10Q39 2 50 26Q61 2 83 10C81 38 56 30 54 37C107 39 92 94 50 94C8 94 -7 39 46 37Z" fill="white"/>
+    <path d="M-10 -4v5M10 -4v5M-6 8q6 10 12 0" transform="translate(50 63) rotate(-10)" fill="none" stroke="black" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </mask>
+  <rect width="100" height="100" fill="white" mask="url(#face)"/>
+</svg>

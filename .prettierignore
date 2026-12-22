@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+dist
+android
+design
+examples
+release-output
+public
+**/package-lock.json
+**/*.lock
+pnpm-lock.yaml
+AGENTS.md
+.zed

@@ -1,0 +1,51 @@
+@media (prefers-reduced-motion: no-preference) {
+  .journal-grades > :nth-child(-n + 4) {
+    animation: journal-appear 210ms cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+  }
+  .journal-grades > :nth-child(2) {
+    animation-delay: 30ms;
+  }
+  .journal-grades > :nth-child(3) {
+    animation-delay: 60ms;
+  }
+  .journal-grades > :nth-child(4) {
+    animation-delay: 90ms;
+  }
+
+  .journal-grades button {
+    transition:
+      transform 170ms ease-out,
+      opacity 120ms;
+  }
+  .journal-grades button:active {
+    transform: scale(0.92);
+    transition-duration: 75ms;
+  }
+
+  .journal-day {
+    transition:
+      color 140ms,
+      background-color 140ms,
+      transform 150ms ease-out;
+  }
+  .journal-day:active {
+    transform: scale(0.94);
+  }
+  .journal-lessons {
+    animation: journal-appear 170ms ease-out;
+  }
+  .journal-lessons > button {
+    transition: background-color 120ms;
+  }
+}
+
+@keyframes journal-appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

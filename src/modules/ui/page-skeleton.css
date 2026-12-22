@@ -1,0 +1,75 @@
+@layer components {
+  .skeleton-bar {
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-skeleton > * {
+      animation: skeleton-breathe 950ms ease-in-out infinite;
+    }
+    .page-skeleton > :nth-child(2) {
+      animation-delay: 55ms;
+    }
+    .page-skeleton > :nth-child(3) {
+      animation-delay: 110ms;
+    }
+    .page-skeleton > :nth-child(n + 4) {
+      animation-delay: 165ms;
+    }
+    .skeleton-graph {
+      stroke-dasharray: 1;
+      animation: skeleton-draw 850ms ease-out both;
+    }
+  }
+
+  @keyframes skeleton-breathe {
+    0%,
+    100% {
+      opacity: 0.65;
+    }
+    48% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes skeleton-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grade-stage > * {
+    animation: grade-in 0.3s ease-out backwards;
+  }
+  .grade-stage > :nth-child(2) {
+    animation-delay: 65ms;
+  }
+  .grade-stage > :nth-child(n + 3) {
+    animation-delay: 125ms;
+  }
+  .grade-curve {
+    stroke-dasharray: 1;
+    animation: skeleton-draw 0.7s ease-out both;
+  }
+  .grade-bar {
+    transform-origin: left;
+    animation: grade-width 0.45s ease-out both;
+  }
+}
+@keyframes grade-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes grade-width {
+  from {
+    transform: scaleX(0);
+  }
+}

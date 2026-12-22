@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Котёнок</title>
+  <mask id="face">
+    <path d="M14 43Q7 3 19 11L39 26Q50 23 61 26L81 11Q93 3 86 43C105 103 -5 103 14 43Z" fill="white"/>
+    <path d="M-12 -4v5M12 -4v5M-9 9q5 7 9 0q4 7 9 0" transform="translate(50 53) rotate(-8)" fill="none" stroke="black" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </mask>
+  <rect width="100" height="100" fill="white" mask="url(#face)"/>
+</svg>

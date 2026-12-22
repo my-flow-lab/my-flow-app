@@ -1,0 +1,406 @@
+{
+  "icons": [
+    {
+      "id": "01",
+      "name": "Peach",
+      "file": "icons/01-Peach.svg"
+    },
+    {
+      "id": "02",
+      "name": "Lilac",
+      "file": "icons/02-Lilac.svg"
+    },
+    {
+      "id": "03",
+      "name": "Matcha",
+      "file": "icons/03-Matcha.svg"
+    },
+    {
+      "id": "04",
+      "name": "Sky",
+      "file": "icons/04-Sky.svg"
+    },
+    {
+      "id": "05",
+      "name": "Ember",
+      "file": "icons/05-Ember.svg"
+    },
+    {
+      "id": "06",
+      "name": "Abyss",
+      "file": "icons/06-Abyss.svg"
+    },
+    {
+      "id": "07",
+      "name": "Plum",
+      "file": "icons/07-Plum.svg"
+    },
+    {
+      "id": "08",
+      "name": "Pine",
+      "file": "icons/08-Pine.svg"
+    },
+    {
+      "id": "09",
+      "name": "Honey",
+      "file": "icons/09-Honey.svg"
+    },
+    {
+      "id": "10",
+      "name": "Soda",
+      "file": "icons/10-Soda.svg"
+    },
+    {
+      "id": "11",
+      "name": "Berry",
+      "file": "icons/11-Berry.svg"
+    },
+    {
+      "id": "12",
+      "name": "Lime",
+      "file": "icons/12-Lime.svg"
+    },
+    {
+      "id": "13",
+      "name": "Denim",
+      "file": "icons/13-Denim.svg"
+    },
+    {
+      "id": "14",
+      "name": "Sakura",
+      "file": "icons/14-Sakura.svg"
+    },
+    {
+      "id": "15",
+      "name": "Cocoa",
+      "file": "icons/15-Cocoa.svg"
+    },
+    {
+      "id": "16",
+      "name": "Sage",
+      "file": "icons/16-Sage.svg"
+    },
+    {
+      "id": "17",
+      "name": "Noir",
+      "file": "icons/17-Noir.svg"
+    },
+    {
+      "id": "18",
+      "name": "Linen",
+      "file": "icons/18-Linen.svg"
+    },
+    {
+      "id": "19",
+      "name": "Blush",
+      "file": "icons/19-Blush.svg"
+    },
+    {
+      "id": "20",
+      "name": "Ice",
+      "file": "icons/20-Ice.svg"
+    },
+    {
+      "id": "21",
+      "name": "Pacific",
+      "file": "icons/21-Pacific.svg"
+    },
+    {
+      "id": "22",
+      "name": "Dusk",
+      "file": "icons/22-Dusk.svg"
+    },
+    {
+      "id": "23",
+      "name": "Aurora",
+      "file": "icons/23-Aurora.svg"
+    },
+    {
+      "id": "24",
+      "name": "Alpine",
+      "file": "icons/24-Alpine.svg"
+    },
+    {
+      "id": "25",
+      "name": "Mirage",
+      "file": "icons/25-Mirage.svg"
+    },
+    {
+      "id": "26",
+      "name": "Cosmos",
+      "file": "icons/26-Cosmos.svg"
+    },
+    {
+      "id": "27",
+      "name": "Cherry",
+      "file": "icons/27-Cherry.svg"
+    },
+    {
+      "id": "28",
+      "name": "Bubbles",
+      "file": "icons/28-Soda.svg"
+    },
+    {
+      "id": "29",
+      "name": "Disco",
+      "file": "icons/29-Disco.svg"
+    },
+    {
+      "id": "30",
+      "name": "Signal",
+      "file": "icons/30-Signal.svg"
+    },
+    {
+      "id": "31",
+      "name": "Vinyl",
+      "file": "icons/31-Vinyl.svg"
+    },
+    {
+      "id": "32",
+      "name": "Blueprint",
+      "file": "icons/32-Blueprint.svg"
+    },
+    {
+      "id": "33",
+      "name": "Porcelain",
+      "file": "icons/33-Porcelain.svg"
+    },
+    {
+      "id": "34",
+      "name": "Arcade",
+      "file": "icons/34-Arcade.svg"
+    },
+    {
+      "id": "35",
+      "name": "Graphite",
+      "file": "icons/35-Noir.svg"
+    },
+    {
+      "id": "36",
+      "name": "Citrus",
+      "file": "icons/36-Citrus.svg"
+    },
+    {
+      "id": "37",
+      "name": "Spruce",
+      "file": "icons/37-Spruce.svg"
+    },
+    {
+      "id": "38",
+      "name": "Moonlit",
+      "file": "icons/38-Moonlit.svg"
+    },
+    {
+      "id": "39",
+      "name": "Rosewater",
+      "file": "icons/39-Rosewater.svg"
+    },
+    {
+      "id": "40",
+      "name": "Honeycomb",
+      "file": "icons/40-Honey.svg"
+    }
+  ],
+  "avatars": [
+    {
+      "id": "01",
+      "name": "Cat",
+      "file": "avatars/01-Cat.png"
+    },
+    {
+      "id": "02",
+      "name": "Rabbit",
+      "file": "avatars/02-Rabbit.png"
+    },
+    {
+      "id": "03",
+      "name": "Bear",
+      "file": "avatars/03-Bear.png"
+    },
+    {
+      "id": "04",
+      "name": "Frog",
+      "file": "avatars/04-Frog.png"
+    },
+    {
+      "id": "05",
+      "name": "RedPanda",
+      "file": "avatars/05-RedPanda.png"
+    },
+    {
+      "id": "06",
+      "name": "Chick",
+      "file": "avatars/06-Chick.png"
+    },
+    {
+      "id": "07",
+      "name": "Midnight",
+      "file": "avatars/07-Midnight.png"
+    },
+    {
+      "id": "08",
+      "name": "Axolotl",
+      "file": "avatars/08-Axolotl.png"
+    },
+    {
+      "id": "09",
+      "name": "Corgi",
+      "file": "avatars/09-Corgi.png"
+    },
+    {
+      "id": "10",
+      "name": "Koala",
+      "file": "avatars/10-Koala.png"
+    },
+    {
+      "id": "11",
+      "name": "Pig",
+      "file": "avatars/11-Pig.png"
+    },
+    {
+      "id": "12",
+      "name": "Penguin",
+      "file": "avatars/12-Penguin.png"
+    },
+    {
+      "id": "13",
+      "name": "Seal",
+      "file": "avatars/13-Seal.png"
+    },
+    {
+      "id": "14",
+      "name": "Fox",
+      "file": "avatars/14-Fox.png"
+    },
+    {
+      "id": "15",
+      "name": "Elephant",
+      "file": "avatars/15-Elephant.png"
+    },
+    {
+      "id": "16",
+      "name": "Capybara",
+      "file": "avatars/16-Capybara.png"
+    },
+    {
+      "id": "17",
+      "name": "Panda",
+      "file": "avatars/17-Panda.png"
+    },
+    {
+      "id": "18",
+      "name": "Dragon",
+      "file": "avatars/18-Dragon.png"
+    },
+    {
+      "id": "19",
+      "name": "Sheep",
+      "file": "avatars/19-Sheep.png"
+    },
+    {
+      "id": "20",
+      "name": "Owl",
+      "file": "avatars/20-Owl.png"
+    },
+    {
+      "id": "21",
+      "name": "Lion",
+      "file": "avatars/21-Lion.png"
+    },
+    {
+      "id": "22",
+      "name": "Otter",
+      "file": "avatars/22-Otter.png"
+    },
+    {
+      "id": "23",
+      "name": "Alpaca",
+      "file": "avatars/23-Alpaca.png"
+    },
+    {
+      "id": "24",
+      "name": "Raccoon",
+      "file": "avatars/24-Raccoon.png"
+    },
+    {
+      "id": "25",
+      "name": "Tiger",
+      "file": "avatars/25-Tiger.png"
+    },
+    {
+      "id": "26",
+      "name": "Octopus",
+      "file": "avatars/26-Octopus.png"
+    },
+    {
+      "id": "27",
+      "name": "Whale",
+      "file": "avatars/27-Whale.png"
+    },
+    {
+      "id": "28",
+      "name": "Clownfish",
+      "file": "avatars/28-Clownfish.png"
+    },
+    {
+      "id": "29",
+      "name": "Pink axolotl",
+      "file": "avatars/29-Axolotl.png"
+    },
+    {
+      "id": "30",
+      "name": "Turtle",
+      "file": "avatars/30-Turtle.png"
+    },
+    {
+      "id": "31",
+      "name": "Fawn",
+      "file": "avatars/31-Fawn.png"
+    },
+    {
+      "id": "32",
+      "name": "Hedgehog",
+      "file": "avatars/32-Hedgehog.png"
+    },
+    {
+      "id": "33",
+      "name": "Squirrel",
+      "file": "avatars/33-Squirrel.png"
+    },
+    {
+      "id": "34",
+      "name": "Snow seal",
+      "file": "avatars/34-Seal.png"
+    },
+    {
+      "id": "35",
+      "name": "Puppy",
+      "file": "avatars/35-Puppy.png"
+    },
+    {
+      "id": "36",
+      "name": "Parrot",
+      "file": "avatars/36-Parrot.png"
+    },
+    {
+      "id": "37",
+      "name": "Bee",
+      "file": "avatars/37-Bee.png"
+    },
+    {
+      "id": "38",
+      "name": "Triceratops",
+      "file": "avatars/38-Triceratops.png"
+    },
+    {
+      "id": "39",
+      "name": "Bat",
+      "file": "avatars/39-Bat.png"
+    },
+    {
+      "id": "40",
+      "name": "Flamingo",
+      "file": "avatars/40-Flamingo.png"
+    }
+  ]
+}

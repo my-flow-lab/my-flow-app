@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Крабик</title>
+  <mask id="face">
+    <path d="M19 48L13 43Q-1 35 8 19L16 31L25 20Q33 33 24 41L30 44Q50 31 70 44L76 41Q67 33 75 20L84 31L92 19Q101 35 87 43L81 48Q94 55 85 72L90 80Q93 91 80 84L73 79Q50 90 27 79L20 84Q7 91 10 80L15 72Q6 55 19 48Z" fill="white"/>
+    <path d="M-14 -4l6 3M14 -4l-6 3M-5 10q5 -6 10 0" transform="translate(50 59) rotate(0)" fill="none" stroke="black" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </mask>
+  <rect width="100" height="100" fill="white" mask="url(#face)"/>
+</svg>

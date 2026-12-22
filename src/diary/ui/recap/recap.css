@@ -1,0 +1,379 @@
+﻿.recap-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 14px 16px;
+  background: var(--color-card);
+  color: var(--color-foreground);
+}
+.recap-card:active,
+.recap-dialog header button:active {
+  background: var(--color-card-pressed);
+}
+.recap-mascot {
+  display: block;
+  width: 48px;
+  flex-shrink: 0;
+}
+.recap-mascot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.recap-mascot path[fill="white"] {
+  fill: var(--color-foreground);
+}
+.recap-mascot path[fill="#171717"] {
+  fill: var(--color-canvas);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.recap-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  max-width: 620px;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding: max(14px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+  color: var(--color-foreground);
+  background: var(--color-canvas);
+}
+.recap-dialog::backdrop {
+  background: rgb(0 0 0 / 58%);
+}
+.recap-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--color-lesson-lab);
+  background:
+    radial-gradient(ellipse 105% 67% at 75% -8%, currentColor, transparent 90%),
+    radial-gradient(ellipse 90% 40% at 0% 112%, currentColor, transparent);
+  opacity: 0.64;
+}
+.recap-light[data-scene="total"] {
+  color: var(--color-lesson-workshop);
+}
+.recap-light[data-scene="month"] {
+  color: var(--color-lesson-lecture);
+}
+.recap-light[data-scene="fives"] {
+  color: var(--color-lesson-practice);
+}
+.recap-light[data-scene="best"] {
+  color: var(--color-lesson-seminar);
+}
+.recap-light::before {
+  content: "";
+  position: absolute;
+  inset: 0 -40% 42%;
+  background: radial-gradient(
+    ellipse 49% 73% at 50% 0%,
+    rgb(255 255 255 / 32%),
+    rgb(255 255 255 / 16%) 42%,
+    transparent 85%
+  );
+  transform: translateX(-12%);
+}
+[data-theme="light"] .recap-light::before {
+  opacity: 1;
+  background: radial-gradient(ellipse 49% 80% at 50% 0%, white, transparent);
+}
+.recap-progress {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.recap-progress span {
+  flex: 1;
+  background: var(--color-chart-frame);
+  height: 3px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.recap-progress i {
+  display: block;
+  height: 100%;
+  background: var(--color-selected);
+  transform-origin: left;
+}
+.recap-progress .running {
+  animation: recap-time 7s linear both;
+}
+.recap-dialog button {
+  min-height: 44px;
+  min-width: 44px;
+  font-weight: 600;
+  border-radius: 16px;
+}
+.recap-dialog header button {
+  background: var(--color-card);
+  padding-inline: 10px;
+}
+.recap-dialog .stage {
+  container-type: size;
+  margin: 10px 0 18px;
+}
+.recap-dialog article {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(8px, 2.7cqh, 22px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.recap-dialog article .recap-mascot {
+  width: min(31cqw, 20cqh);
+}
+.recap-dialog article.cover .recap-mascot {
+  width: min(55cqw, 34cqh);
+  margin-bottom: 3cqh;
+}
+.recap-dialog article h2 {
+  font-size: clamp(20px, min(8cqw, 6cqh), 36px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  max-width: 100%;
+}
+.recap-dialog article.cover h2 {
+  font-size: clamp(24px, min(11cqw, 8cqh), 48px);
+}
+.recap-dialog article p,
+.recap-stats dt {
+  color: var(--color-secondary);
+  font-size: clamp(14px, 4.4cqw, 18px);
+}
+.recap-dialog article strong {
+  font-size: min(23cqw, 16cqh);
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.recap-stats,
+.recap-months,
+.recap-subject,
+.recap-summary {
+  width: 100%;
+  background: var(--color-card);
+  border-radius: 16px;
+  padding: 16px;
+}
+.recap-stats {
+  display: flex;
+  padding-block: 4cqh;
+}
+.recap-stats div {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  justify-content: end;
+  gap: 8px;
+  padding: 0 6px;
+}
+.recap-stats div + div {
+  border-left: 1px solid var(--color-hairline);
+}
+.recap-stats dt {
+  min-height: 2.4em;
+}
+.recap-stats dd {
+  font-size: min(14cqw, 10cqh);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+}
+.recap-months {
+  display: flex;
+  gap: 10px;
+  height: 39cqh;
+}
+.recap-months div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-secondary);
+}
+.recap-months b {
+  font-size: 17px;
+  color: var(--color-foreground);
+}
+.recap-months span {
+  width: 65%;
+  border-radius: 10px;
+  transform-origin: bottom;
+}
+.recap-celebrate {
+  position: relative;
+  width: min(88cqw, 50cqh);
+  display: grid;
+  place-items: center;
+  margin-block: 5cqh;
+}
+.recap-celebrate > span:not(.recap-mascot) {
+  position: absolute;
+  width: 44px;
+}
+.recap-celebrate > span:nth-child(2) {
+  top: -18%;
+  left: 5%;
+  rotate: -15deg;
+}
+.recap-celebrate > span:nth-child(3) {
+  bottom: 0;
+  right: 2%;
+  rotate: 12deg;
+}
+.recap-celebrate > span:nth-child(4) {
+  top: -28%;
+  right: 9%;
+  rotate: 15deg;
+}
+.recap-celebrate > span:nth-child(5) {
+  bottom: -20%;
+  left: 2%;
+  rotate: -8deg;
+}
+.fives strong {
+  color: var(--color-grade-5);
+}
+.recap-subject p {
+  margin-top: 10px;
+}
+.recap-summary {
+  padding-block: 3px;
+}
+.recap-summary div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(6px, 2cqh, 16px) 0;
+}
+.recap-summary div + div {
+  border-top: 1px solid var(--color-hairline);
+}
+.recap-summary dd {
+  font-weight: 700;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.recap-summary div:first-child dd {
+  font-size: 28px;
+}
+@keyframes recap-time {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes recap-drift {
+  to {
+    transform: translateX(12%);
+  }
+}
+@keyframes recap-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes recap-enter {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes recap-blink {
+  0%,
+  44%,
+  52%,
+  100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes recap-nod {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+@keyframes recap-cheer {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .recap-light {
+    transition: color 0.75s ease-in-out;
+  }
+  .recap-light::before {
+    animation: recap-drift 5s ease-in-out infinite alternate;
+  }
+  .recap-dialog article {
+    animation: recap-enter 0.32s ease-out;
+  }
+  .recap-dialog .recap-mascot {
+    animation: recap-nod 4s ease-in-out infinite;
+  }
+  .recap-dialog .recap-mascot path:nth-last-child(-n + 2) {
+    animation: recap-blink 3.2s ease-in-out infinite;
+  }
+  .recap-dialog .end .recap-mascot path:last-child {
+    animation: none;
+  }
+  .recap-months span {
+    animation: recap-grow 0.6s ease-out backwards;
+  }
+  .recap-celebrate > span {
+    animation: recap-cheer 1.8s ease-in-out infinite;
+  }
+  .recap-celebrate > span:nth-child(even) {
+    animation-delay: -0.8s;
+  }
+}
+.recap-dialog[data-paused="true"] *,
+.recap-dialog[data-paused="true"] .recap-light::before {
+  animation-play-state: paused !important;
+}
+@media (max-height: 520px) {
+  .recap-dialog[open] {
+    overflow-y: auto;
+    padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+  }
+  .recap-dialog .stage {
+    min-height: 330px;
+  }
+  .recap-dialog article {
+    gap: 8px;
+  }
+  .recap-months {
+    padding: 8px;
+  }
+}

@@ -1,0 +1,105 @@
+.nav-dock {
+  position: fixed;
+  z-index: 50;
+  inset-inline: 12px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.app-navbar {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  width: 100%;
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 390px;
+  margin: auto;
+  padding: 4px;
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--color-sheet-card) 97%, transparent);
+  box-shadow:
+    0 4px 16px #0002,
+    inset 0 1px #ffffff12;
+}
+.nav-lens {
+  grid-area: 1 / 1;
+  background: color-mix(in srgb, var(--color-foreground) 11%, transparent);
+  border-radius: inherit;
+  transition: transform 230ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.app-navbar > button {
+  min-width: 0;
+  position: relative;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 50px;
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+  color: color-mix(
+    in srgb,
+    var(--ink, var(--color-foreground)) var(--highlight),
+    var(--color-secondary)
+  );
+}
+.app-navbar > button:first-of-type {
+  grid-column: 1;
+}
+.app-navbar:has([aria-pressed]) .nav-lens {
+  background: var(--color-selected);
+}
+.app-navbar > button[aria-pressed] {
+  --ink: var(--color-on-selected);
+}
+.nav-glyph {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  pointer-events: none;
+}
+.nav-glyph > svg {
+  grid-area: 1 / 1;
+}
+.app-navbar[data-sliding="true"] .nav-lens {
+  transition: none;
+}
+.app-navbar[data-sliding="true"] {
+  cursor: grabbing;
+}
+.nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: clamp(9px, 2.85vw, 11px);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-navbar[data-sliding="false"] > button {
+    transition: color 160ms ease-out;
+  }
+  .app-navbar[data-sliding="false"] .nav-glyph > svg {
+    transition: opacity 160ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-lens {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-navbar > button .nav-glyph {
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .app-navbar > button:active .nav-glyph {
+    transform: scale(0.92);
+  }
+}

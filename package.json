@@ -1,0 +1,54 @@
+{
+  "name": "my-flow-app",
+  "version": "1.1.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "api:vk": "bun server/vk-start.ts",
+    "postinstall": "npm ci --prefix server --no-audit --no-fund",
+    "dev": "rsbuild dev",
+    "start": "bun server/start.ts",
+    "test:diary": "bun test tests/diary.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && rsbuild build",
+    "build:apk": "node scripts/build-apk.mjs",
+    "sign:apk": "node scripts/sign-apk.mjs",
+    "preview": "rsbuild preview",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "npm run android:sync && cap open android",
+    "android:apk": "npm run android:sync && node scripts/android-apk.mjs",
+    "test": "bun test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@fontsource-variable/geist": "^5.2.0",
+    "@fontsource-variable/geist-mono": "^5.2.0",
+    "@solar-icons/react": "^2.8.0",
+    "@solar-icons/react-perf": "^2.1.0",
+    "clsx": "^2.1.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router": "^7.18.7",
+    "tailwind-merge": "^3.7.3",
+    "zustand": "^5.1.0",
+    "@capgo/capacitor-updater": "8.51.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@rsbuild/core": "2.3.8",
+    "@rsbuild/plugin-react": "2.1.1",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "22.20.7",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "prettier": "3.10.3",
+    "tailwindcss": "^4.1.0",
+    "typescript": "5.9.3"
+  }
+}

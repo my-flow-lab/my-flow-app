@@ -1,0 +1,100 @@
+apply plugin: 'com.android.application'
+
+// Только тестовая сборка получает подпись отдельным шагом после Gradle.
+def releaseKeystore = System.getenv("POTOK_KEYSTORE")
+def testSigning = System.getenv("POTOK_TEST_BUILD") == "1"
+if (!releaseKeystore && !testSigning) {
+    tasks.configureEach { task ->
+        if (task.name in ["packageRelease", "packageReleaseBundle", "signReleaseBundle"]) {
+            task.doFirst {
+                throw new GradleException("Missing release key. Use bun run build:apk or configure POTOK_* in RELEASE.md.")
+            }
+        }
+    }
+}
+def localEnv = new Properties()
+def envFile = rootProject.file("../.env")
+if (envFile.isFile()) {
+    envFile.withReader("UTF-8") { localEnv.load(it) }
+}
+def setting = { name -> (System.getenv(name) ?: localEnv.getProperty(name, "")).trim() }
+def diaryOrigin = setting("PUBLIC_DIARY_ORIGIN").replaceFirst('/$', '')
+if (diaryOrigin && !(diaryOrigin ==~ /(?i)https:\/\/[a-z0-9.-]+(:[0-9]+)?/)) {
+    throw new GradleException("Expected an HTTPS origin in PUBLIC_DIARY_ORIGIN")
+}
+def collegeZone = setting("PUBLIC_COLLEGE_TIMEZONE") ?: "UTC"
+java.time.ZoneId.of(collegeZone)
+
+android {
+    namespace = "com.example.collegestarter"
+    compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures { buildConfig = true }
+
+    defaultConfig {
+        applicationId "com.example.collegestarter"
+        buildConfigField "String", "DIARY_ORIGIN", groovy.json.JsonOutput.toJson(diaryOrigin)
+        buildConfigField "String", "COLLEGE_TIMEZONE", groovy.json.JsonOutput.toJson(collegeZone)
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 6
+        versionName "1.1.1"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    signingConfigs {
+        if (releaseKeystore) {
+            production {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv("POTOK_STORE_PASSWORD")
+                keyAlias System.getenv("POTOK_KEY_ALIAS")
+                keyPassword System.getenv("POTOK_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (releaseKeystore) {
+                signingConfig signingConfigs.production
+            }
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation "com.squareup.okhttp3:okhttp:5.4.0"
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.json:json:20250517"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
