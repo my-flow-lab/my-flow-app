@@ -16,6 +16,8 @@ export default defineConfig({
   source: {
     entry: { index: "./src/main.tsx" },
     define: {
+      "import.meta.env.PUBLIC_OTA_KEY": JSON.stringify(process.env.PUBLIC_OTA_KEY ?? ""),
+      "import.meta.env.PUBLIC_OTA_REPO": JSON.stringify(process.env.PUBLIC_OTA_REPO ?? ""),
       "process.env.PUBLIC_DIARY_ORIGIN": JSON.stringify(process.env.PUBLIC_DIARY_ORIGIN ?? ""),
       "process.env.PUBLIC_COLLEGE_TIMEZONE": JSON.stringify(
         process.env.PUBLIC_COLLEGE_TIMEZONE ?? "UTC",

@@ -7,7 +7,7 @@ const tag = "v" + version;
 
 if (
   !/^v(0|[1-9]\d{0,6})(\.(0|[1-9]\d{0,6})){2}$/.test(tag) ||
-  process.env.GITHUB_REF_NAME !== tag ||
+  (process.env.RELEASE_TAG ?? process.env.GITHUB_REF_NAME) !== tag ||
   repository !== process.env.GITHUB_REPOSITORY ||
   !readFileSync("android/app/build.gradle", "utf8").includes('versionName "' + native + '"')
 )

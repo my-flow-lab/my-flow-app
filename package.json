@@ -14,6 +14,7 @@
     "test:diary": "bun test tests/diary.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && rsbuild build",
+    "release": "node scripts/publish-release.mjs",
     "build:apk": "node scripts/build-apk.mjs",
     "sign:apk": "node scripts/sign-apk.mjs",
     "preview": "rsbuild preview",
