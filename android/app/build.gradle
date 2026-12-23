@@ -32,6 +32,8 @@ android {
 
     defaultConfig {
         applicationId "com.example.collegestarter"
+        def releaseRepo = new groovy.json.JsonSlurper().parse(rootProject.file("../release.json")).repository
+        buildConfigField "String", "RELEASE_REPO", groovy.json.JsonOutput.toJson(releaseRepo)
         buildConfigField "String", "DIARY_ORIGIN", groovy.json.JsonOutput.toJson(diaryOrigin)
         buildConfigField "String", "COLLEGE_TIMEZONE", groovy.json.JsonOutput.toJson(collegeZone)
         minSdkVersion rootProject.ext.minSdkVersion

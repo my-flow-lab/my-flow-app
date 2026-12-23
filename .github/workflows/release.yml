@@ -59,6 +59,8 @@ jobs:
           test -s dist/index.html
           (cd dist && zip -qr ../potok-web.zip .)
           npx --no-install cap sync android
+          grep -q 'kesbyte/capacitor-animated-splashscreen' android/app/src/main/assets/capacitor.plugins.json
+          test -s android/app/src/main/assets/welcome.json
           grep -q 'capgo/capacitor-updater' android/app/src/main/assets/capacitor.plugins.json
       - name: Check existing native baseline
         if: env.BASE != env.RELEASE_TAG

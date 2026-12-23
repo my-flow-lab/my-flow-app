@@ -16,7 +16,12 @@
     </style>
 
 
+    <item type="drawable" name="launch_icon">@drawable/potok_mascot</item>
+
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">#101114</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/launch_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:windowBackground">#101114</item>
     </style>
 </resources>

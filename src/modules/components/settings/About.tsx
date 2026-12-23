@@ -4,7 +4,8 @@ import { usePreferences, useText } from "../../stores/preferences.store";
 import { useNavigate } from "react-router";
 import { unlockTaps } from "../../../diary/notifications/notification-tests.store";
 import { version } from "../../../../package.json";
-import { PreviewControls } from "../../../updates/PreviewControls";
+import { check } from "../../../updates/update.store";
+import { UpdatePanel } from "../../../updates/UpdatePanel";
 import { panel, row, rule, caption, PlaceholderRows } from "./PlaceholderRows";
 
 export function About() {
@@ -28,6 +29,7 @@ export function About() {
     setChannel(next);
     try {
       localStorage.setItem(storageKey, next);
+      void check();
     } catch {
       /* The current session still keeps the choice. */
     }
@@ -49,7 +51,7 @@ export function About() {
           </span>
           <span className="tabular-nums text-secondary">{version}</span>
         </button>
-        <PreviewControls about />
+        <UpdatePanel />
         <p role="status" className={status ? "px-4 py-2 text-sm text-secondary" : "sr-only"}>
           {status}
         </p>
@@ -75,8 +77,8 @@ export function About() {
         </div>
         <p className="px-1 text-xs text-muted">
           {t(
-            "Выбор сохраняется на этом устройстве. Загрузка обновлений отключена.",
-            "Your choice is saved on this device. Update downloads are disabled.",
+            "Бета-канал также включает предварительные APK с тегом -beta.N.",
+            "Beta also includes preview APKs tagged -beta.N.",
           )}
         </p>
       </fieldset>

@@ -1,3 +1,4 @@
+import { WelcomeSplash } from "./modules/components/WelcomeSplash";
 import { UpdateBootstrap } from "./updates/UpdateBootstrap";
 import { WidgetSync } from "./modules/WidgetSync";
 import { NotificationsPage } from "./pages/NotificationsPage";
@@ -66,6 +67,7 @@ function Entry() {
 createRoot(root).render(
   <StrictMode>
     <HashRouter>
+      <WelcomeSplash />
       <PreferencesSync />
       <UpdateBootstrap />
       <RestoreSession>

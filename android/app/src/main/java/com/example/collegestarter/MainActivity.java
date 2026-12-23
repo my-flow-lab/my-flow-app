@@ -32,6 +32,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PotokWidgetsPlugin.class);
         registerPlugin(DiaryVaultPlugin.class);
         registerPlugin(LauncherIconPlugin.class);
+        registerPlugin(ApkInstallerPlugin.class);
         super.onCreate(savedInstanceState);
         if (getBridge() == null)
             return;

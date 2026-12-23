@@ -1,3 +1,4 @@
+import { replayWelcome } from "../modules/components/WelcomeSplash";
 import { DiagnosticsStatus } from "../modules/components/settings/DiagnosticsStatus";
 import { useDiagnostics } from "../modules/hooks/useDiagnostics";
 import { useState } from "react";
@@ -123,6 +124,16 @@ function Diagnostics() {
       <HeaderPage name={t("Админ-панель", "Admin panel")} backTo={base} />
       <div className="flex min-h-0 flex-col gap-4 overflow-y-auto pb-24">
         <PreviewControls />
+        <button
+          type="button"
+          className="min-h-12 rounded-2xl bg-sheet-card px-4 text-sm font-medium"
+          onClick={replayWelcome}
+        >
+          {t(
+            "\u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c \u0437\u0430\u0441\u0442\u0430\u0432\u043a\u0443",
+            "Replay splash",
+          )}
+        </button>
         <fieldset disabled={pending} className="space-y-3">
           <legend className="text-sm font-semibold text-secondary">
             {t("Тестовые уведомления", "Test notifications")}

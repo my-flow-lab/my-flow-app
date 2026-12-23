@@ -26,6 +26,8 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@kesbyte/capacitor-animated-splashscreen": "1.0.0",
+    "lottie-web": "5.13.0",
     "@capacitor/android": "8.6.3",
     "@capacitor/core": "8.6.3",
     "@fontsource-variable/geist": "^5.2.0",
