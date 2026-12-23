@@ -1,5 +1,6 @@
 import { WelcomeSplash } from "./modules/components/WelcomeSplash";
 import { UpdateBootstrap } from "./updates/UpdateBootstrap";
+import { UpdatePrompt } from "./updates/UpdatePrompt";
 import { WidgetSync } from "./modules/WidgetSync";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { installSheetHistory } from "./modules/libs/bottom-sheet/history.util";
@@ -107,6 +108,7 @@ createRoot(root).render(
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
         <BottomSheetHost />
+        <UpdatePrompt />
         <PreviewRestartNotice />
       </RestoreSession>
     </HashRouter>

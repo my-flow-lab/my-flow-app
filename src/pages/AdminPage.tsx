@@ -6,6 +6,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { BellIcon } from "@solar-icons/react/outline/bell";
 import { HeaderPage } from "../modules/ui/HeaderPage";
 import { PreviewControls } from "../updates/PreviewControls";
+import { UpdateJournal } from "../updates/UpdateJournal";
 import { usePreferences, useText } from "../modules/stores/preferences.store";
 import { notify } from "../modules/libs/notices";
 import { useDiary } from "../diary/state";
@@ -124,6 +125,7 @@ function Diagnostics() {
       <HeaderPage name={t("Админ-панель", "Admin panel")} backTo={base} />
       <div className="flex min-h-0 flex-col gap-4 overflow-y-auto pb-24">
         <PreviewControls />
+        <UpdateJournal />
         <button
           type="button"
           className="min-h-12 rounded-2xl bg-sheet-card px-4 text-sm font-medium"

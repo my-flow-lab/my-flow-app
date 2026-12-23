@@ -1,17 +1,30 @@
 import { useEffect } from "react";
-import { android, check, checked, hasUpdater, updater, useUpdates } from "./update.store";
+import {
+  android,
+  check,
+  getInstalledApkVersion,
+  hasUpdater,
+  updater,
+  useUpdates,
+} from "./update.store";
+import { recordUpdate, reconcileInstallation } from "./update-journal.store";
 
 export function UpdateBootstrap() {
   useEffect(() => {
     if (!android) return;
     const frame = requestAnimationFrame(() => {
-      if (hasUpdater)
-        void updater.notifyAppReady().catch(() => useUpdates.setState({ status: "error" }));
+      if (hasUpdater) void updater.notifyAppReady().catch(() => recordUpdate("ota_error"));
+    });
+    let active = true;
+    void getInstalledApkVersion().then((installedVersion) => {
+      if (active && useUpdates.getState().status === "idle")
+        reconcileInstallation(installedVersion);
     });
     const timer = window.setTimeout(() => {
-      if (Date.now() - Number(localStorage.getItem(checked)) > 12 * 3600000) void check();
+      void check();
     }, 3500);
     return () => {
+      active = false;
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };

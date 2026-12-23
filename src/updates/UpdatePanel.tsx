@@ -1,4 +1,5 @@
 import { AltArrowRightIcon } from "@solar-icons/react/outline/alt-arrow-right";
+import { useEffect } from "react";
 import { version } from "../../package.json";
 import { repository } from "../../release.json";
 import { open, close } from "../modules/libs/bottom-sheet";
@@ -16,7 +17,7 @@ export function UpdatePanel() {
   function show() {
     if (["idle", "current", "unpublished"].includes(status) || (status === "error" && !candidate))
       void check();
-    open({ label: title, element: <InstallerSheet /> });
+    openInstallerSheet(title);
   }
   return (
     <>
@@ -44,12 +45,21 @@ export function UpdatePanel() {
   );
 }
 
+export function openInstallerSheet(label: string) {
+  const { candidate } = useUpdates.getState();
+  if (candidate) useUpdates.setState({ offeredVersion: candidate.version });
+  open({ label, element: <InstallerSheet /> });
+}
+
 function InstallerSheet() {
   const t = useText();
   const { status, candidate, progress } = useUpdates();
   const apk = candidate?.kind === "apk";
-  const busy = status === "downloading" || status === "checking";
-  const done = ["current", "queued", "unpublished"].includes(status);
+  const busy = ["downloading", "checking", "opened"].includes(status);
+  const done = ["current", "queued", "unpublished", "installed"].includes(status);
+  useEffect(() => {
+    if (candidate) useUpdates.setState({ offeredVersion: candidate.version });
+  }, [candidate]);
   const title = {
     idle: t("Обновления", "Updates"),
     checking: t("Ищем обновления", "Checking for updates"),
@@ -60,6 +70,8 @@ function InstallerSheet() {
         : t("Загружаем обновление", "Downloading update"),
     permission: t("Разреши установку", "Allow installation"),
     opened: t("Подтверди установку", "Confirm installation"),
+    installed: t("Обновление установлено", "Update installed"),
+    unconfirmed: t("Установка не подтверждена", "Installation not confirmed"),
     queued: t("Всё готово", "All set"),
     current: t("У тебя свежая версия", "You’re up to date"),
     error: candidate
@@ -82,8 +94,13 @@ function InstallerSheet() {
       "Allow installs from this source in Android settings, return and tap Install.",
     ),
     opened: t(
-      "Если ты закрыл окно Android, установщик можно открыть снова.",
-      "You can reopen the installer if you dismissed it.",
+      "Заверши установку в системном окне Android.",
+      "Complete installation in the Android installer.",
+    ),
+    installed: t("Новая версия установлена.", "The new version is installed."),
+    unconfirmed: t(
+      "Если обновление не установилось, попробуй снова.",
+      "Retry if the update was not installed.",
     ),
     queued: t("Изменения появятся при следующем запуске.", "Changes will appear on next launch."),
     current: t("Мой Поток", "My Potok") + " · " + version,
@@ -156,12 +173,21 @@ function InstallerSheet() {
           ? t("Свернуть", "Minimize")
           : done
             ? t("Понятно", "Done")
-            : status === "error"
+            : status === "error" || status === "unconfirmed"
               ? t("Повторить", "Retry")
-              : status === "permission" || status === "opened"
+              : status === "permission"
                 ? t("Установить", "Install")
                 : t("Скачать обновление", "Download update")}
       </button>
+      {status === "available" && (
+        <button
+          type="button"
+          className="min-h-12 w-full rounded-2xl bg-sheet-card px-4 font-medium active:opacity-75"
+          onClick={close}
+        >
+          {t("Позже", "Later")}
+        </button>
+      )}
     </div>
   );
 }

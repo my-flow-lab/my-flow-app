@@ -1,17 +1,20 @@
 package com.example.collegestarter;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.ActivityCallback;
 import java.io.*;
 import java.net.URL;
 import java.security.MessageDigest;
@@ -23,6 +26,26 @@ import javax.net.ssl.HttpsURLConnection;
 public class ApkInstallerPlugin extends Plugin {
     private static final AtomicBoolean busy = new AtomicBoolean();
     private static final long LIMIT = 250L * 1024 * 1024;
+
+    private static class InstallFailure extends IOException {
+        final String code;
+
+        InstallFailure(String code) {
+            this.code = code;
+        }
+    }
+
+    @PluginMethod
+    public void getInstalledVersion(PluginCall call) {
+        try {
+            PackageInfo info = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            JSObject result = new JSObject();
+            result.put("version", info.versionName);
+            call.resolve(result);
+        } catch (PackageManager.NameNotFoundException error) {
+            call.reject("Installed version unavailable");
+        }
+    }
 
     private HttpsURLConnection connect(String tag) throws IOException {
         URL url = new URL("https://github.com/" + BuildConfig.RELEASE_REPO
@@ -61,7 +84,7 @@ public class ApkInstallerPlugin extends Plugin {
             int previous = -1;
             for (int count; (count = input.read(buffer)) != -1;) {
                 total += count;
-                if (total > expected) throw new IOException();
+                if (total > expected) throw new InstallFailure("APK_SIZE_MISMATCH");
                 output.write(buffer, 0, count);
                 int progress = (int) (total * 100 / expected);
                 if (progress != previous) {
@@ -71,14 +94,14 @@ public class ApkInstallerPlugin extends Plugin {
                     previous = progress;
                 }
             }
-            if (total != expected) throw new IOException();
+            if (total != expected) throw new InstallFailure("APK_SIZE_MISMATCH");
         } finally {
             connection.disconnect();
         }
     }
 
     @SuppressWarnings("deprecation")
-    private boolean valid(File file, String version, String checksum) throws Exception {
+    private String verificationError(File file, String version, String checksum) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         try (InputStream input = new FileInputStream(file)) {
             byte[] buffer = new byte[65536];
@@ -86,7 +109,7 @@ public class ApkInstallerPlugin extends Plugin {
         }
         StringBuilder hex = new StringBuilder();
         for (byte value : digest.digest()) hex.append(String.format("%02x", value & 255));
-        if (!checksum.contentEquals(hex)) return false;
+        if (!checksum.contentEquals(hex)) return "APK_CHECKSUM_MISMATCH";
 
         PackageManager manager = getContext().getPackageManager();
         String id = getContext().getPackageName();
@@ -94,16 +117,21 @@ public class ApkInstallerPlugin extends Plugin {
                 : PackageManager.GET_SIGNATURES;
         PackageInfo apk = manager.getPackageArchiveInfo(file.getPath(), flags);
         PackageInfo current = manager.getPackageInfo(id, flags);
-        if (apk == null || !id.equals(apk.packageName) || !version.equals(apk.versionName)) return false;
+        if (apk == null) return "APK_INVALID";
+        if (!id.equals(apk.packageName)) return "APK_PACKAGE_MISMATCH";
+        if (!version.equals(apk.versionName)) return "APK_VERSION_MISMATCH";
         if (Build.VERSION.SDK_INT >= 28) {
-            return apk.getLongVersionCode() > current.getLongVersionCode()
-                    && apk.signingInfo != null && current.signingInfo != null
-                    && apk.signingInfo.getApkContentsSigners().length > 0
-                    && Arrays.equals(current.signingInfo.getApkContentsSigners(),
-                            apk.signingInfo.getApkContentsSigners());
+            if (apk.getLongVersionCode() <= current.getLongVersionCode()) return "APK_VERSION_CODE";
+            if (apk.signingInfo == null || current.signingInfo == null
+                    || apk.signingInfo.getApkContentsSigners().length == 0
+                    || !Arrays.equals(current.signingInfo.getApkContentsSigners(),
+                            apk.signingInfo.getApkContentsSigners())) return "APK_SIGNATURE_MISMATCH";
+        } else {
+            if (apk.versionCode <= current.versionCode) return "APK_VERSION_CODE";
+            if (apk.signatures == null || apk.signatures.length == 0
+                    || !Arrays.equals(current.signatures, apk.signatures)) return "APK_SIGNATURE_MISMATCH";
         }
-        return apk.versionCode > current.versionCode && apk.signatures != null
-                && apk.signatures.length > 0 && Arrays.equals(current.signatures, apk.signatures);
+        return null;
     }
 
     @PluginMethod
@@ -113,54 +141,85 @@ public class ApkInstallerPlugin extends Plugin {
         long size = call.getInt("size", 0);
         if (!tag.matches("v[0-9]{1,7}(\\.[0-9]{1,7}){2}(-beta\\.[0-9]{1,7})?")
                 || !checksum.matches("[a-f0-9]{64}") || size <= 0 || size > LIMIT) {
-            call.reject("Invalid release");
+            call.reject("Invalid release", "APK_INVALID_METADATA");
             return;
         }
         if (!busy.compareAndSet(false, true)) {
-            call.reject("Busy");
+            call.reject("Busy", "INSTALL_BUSY");
             return;
         }
         new Thread(() -> {
             File directory = new File(getContext().getCacheDir(), "updates");
             File apk = new File(directory, "Potok.apk");
             try {
-                if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException();
+                if (!directory.isDirectory() && !directory.mkdirs()) {
+                    throw new InstallFailure("APK_DOWNLOAD_FAILED");
+                }
                 String version = tag.substring(1);
-                if (apk.length() != size || !valid(apk, version, checksum)) {
-                    download(apk, tag, size);
-                    if (!valid(apk, version, checksum)) throw new IOException();
+                if (apk.length() != size || verificationError(apk, version, checksum) != null) {
+                    try {
+                        download(apk, tag, size);
+                    } catch (InstallFailure error) {
+                        throw error;
+                    } catch (IOException error) {
+                        throw new InstallFailure("APK_DOWNLOAD_FAILED");
+                    }
+                    String error = verificationError(apk, version, checksum);
+                    if (error != null) throw new InstallFailure(error);
                 }
                 getActivity().runOnUiThread(() -> launch(call, apk));
             } catch (Exception error) {
                 apk.delete();
                 busy.set(false);
-                call.reject("Download or verification failed");
+                String code = error instanceof InstallFailure
+                        ? ((InstallFailure) error).code : "APK_VERIFICATION_FAILED";
+                call.reject("Download or verification failed", code);
             }
         }, "Potok-APK").start();
     }
 
+    @SuppressWarnings("deprecation")
     private void launch(PluginCall call, File apk) {
         try {
             String id = getContext().getPackageName();
             boolean permission = Build.VERSION.SDK_INT >= 26
                     && !getContext().getPackageManager().canRequestPackageInstalls();
-            Intent intent;
             if (permission) {
-                intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + id));
+                Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + id));
+                getActivity().startActivity(intent);
+                JSObject result = new JSObject();
+                result.put("permission", true);
+                call.resolve(result);
+                busy.set(false);
             } else {
                 Uri uri = FileProvider.getUriForFile(getContext(), id + ".fileprovider", apk);
-                intent = new Intent(Intent.ACTION_VIEW)
-                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                // Request the result from the system installer instead of assuming launch means success.
+                Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE)
+                        .setData(uri)
+                        .putExtra(Intent.EXTRA_RETURN_RESULT, true)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivityForResult(call, intent, "installationResult");
+                notifyListeners("installerOpened", new JSObject());
             }
-            getActivity().startActivity(intent);
-            JSObject result = new JSObject();
-            result.put("permission", permission);
-            call.resolve(result);
         } catch (RuntimeException error) {
-            call.reject("Installer unavailable");
-        } finally {
             busy.set(false);
+            call.reject("Installer unavailable", "INSTALL_UNAVAILABLE");
+        }
+    }
+
+    @ActivityCallback
+    private void installationResult(PluginCall call, ActivityResult result) {
+        busy.set(false);
+        if (call == null) return;
+        if (result.getResultCode() == Activity.RESULT_OK) {
+            JSObject response = new JSObject();
+            response.put("permission", false);
+            response.put("installed", true);
+            call.resolve(response);
+        } else if (result.getResultCode() == Activity.RESULT_CANCELED) {
+            call.reject("Installation canceled or rejected", "INSTALL_CANCELED");
+        } else {
+            call.reject("Android installation failed", "INSTALL_FAILED");
         }
     }
 }
