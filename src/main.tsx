@@ -65,52 +65,61 @@ function Entry() {
   return profile ? <Navigate to="/schedule" replace /> : <LoginPage />;
 }
 
-createRoot(root).render(
-  <StrictMode>
-    <HashRouter>
-      <WelcomeSplash />
-      <PreferencesSync />
-      <UpdateBootstrap />
-      <RestoreSession>
-        <WidgetSync />
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/notifications" element={<NotificationsPage />} />
-            <Route path="/schedule" element={<SchedulesPage />} />
-            <Route path="/today" element={<TodayPage />} />
-            <Route path="/grades/finals" element={<GradesPage finalsOnly />} />
-            <Route path="/grades" element={<GradesPage />} />
-            <Route path="/grades/history" element={<GradeHistoryPage />} />
-            <Route path="/news/:category?" element={<NewsPage />} />
-            <Route path="/profile">
-              <Route index element={<ProfilePage />} />
-              <Route path="settings">
-                <Route index element={<SettingsPage />} />
-                <Route path="customize" element={<CustomizePage />} />
-                <Route path="help" element={<SupportPage page="help" />} />
-                <Route path="contact" element={<SupportPage page="contact" />} />
-                <Route path="about" element={<SupportPage page="about" />} />
-                <Route path="admin" element={<AdminPage />} />
-                <Route path="updates" element={<ReleasesPage />} />
-                <Route path="updates/:version" element={<ReleasePage />} />
+const app = createRoot(root);
+if (
+  process.env.NODE_ENV === "development" &&
+  new URLSearchParams(location.search).has("student-preview")
+) {
+  void import("./pages/StudentPickerPreview").then(({ StudentPickerPreview }) => {
+    app.render(<StudentPickerPreview />);
+  });
+} else
+  app.render(
+    <StrictMode>
+      <HashRouter>
+        <WelcomeSplash />
+        <PreferencesSync />
+        <UpdateBootstrap />
+        <RestoreSession>
+          <WidgetSync />
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/schedule" element={<SchedulesPage />} />
+              <Route path="/today" element={<TodayPage />} />
+              <Route path="/grades/finals" element={<GradesPage finalsOnly />} />
+              <Route path="/grades" element={<GradesPage />} />
+              <Route path="/grades/history" element={<GradeHistoryPage />} />
+              <Route path="/news/:category?" element={<NewsPage />} />
+              <Route path="/profile">
+                <Route index element={<ProfilePage />} />
+                <Route path="settings">
+                  <Route index element={<SettingsPage />} />
+                  <Route path="customize" element={<CustomizePage />} />
+                  <Route path="help" element={<SupportPage page="help" />} />
+                  <Route path="contact" element={<SupportPage page="contact" />} />
+                  <Route path="about" element={<SupportPage page="about" />} />
+                  <Route path="admin" element={<AdminPage />} />
+                  <Route path="updates" element={<ReleasesPage />} />
+                  <Route path="updates/:version" element={<ReleasePage />} />
+                </Route>
+                {profileServices.map((service) => (
+                  <Route
+                    key={service.path}
+                    path={service.path}
+                    element={<ProfileServicePage service={service} />}
+                  />
+                ))}
               </Route>
-              {profileServices.map((service) => (
-                <Route
-                  key={service.path}
-                  path={service.path}
-                  element={<ProfileServicePage service={service} />}
-                />
-              ))}
             </Route>
-          </Route>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<Entry />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
-        <BottomSheetHost />
-        <UpdatePrompt />
-        <PreviewRestartNotice />
-      </RestoreSession>
-    </HashRouter>
-  </StrictMode>,
-);
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<Entry />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
+          <BottomSheetHost />
+          <UpdatePrompt />
+          <PreviewRestartNotice />
+        </RestoreSession>
+      </HashRouter>
+    </StrictMode>,
+  );

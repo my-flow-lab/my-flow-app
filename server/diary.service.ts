@@ -25,7 +25,10 @@ export async function diaryProxy(req: IncomingMessage, res: ServerResponse, next
     const s = sessions.get(token);
     if (!s || s.expires <= Date.now()) throw new Status(401);
     if (req.method !== "GET") throw new Status(405);
-    const paths = routes(s.id);
+    const requested = req.headers["x-potok-student"];
+    const studentId = requested === undefined ? s.id : Number(requested);
+    if (studentId !== s.id && !s.studentIds?.includes(studentId)) throw new Status(403);
+    const paths = routes(studentId);
     let path: string;
     const dates = /^lessons\/(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})$/.exec(route);
     if (dates) {
@@ -39,7 +42,7 @@ export async function diaryProxy(req: IncomingMessage, res: ServerResponse, next
     if (route === "statement") {
       delete result.students;
       for (const field of ["subjects", "profModules", "courseWorks"])
-        for (const row of result[field] ?? []) row.marks = { [s.id]: row.marks?.[s.id] };
+        for (const row of result[field] ?? []) row.marks = { [studentId]: row.marks?.[studentId] };
     }
     res.end(JSON.stringify(dates && Array.isArray(result) ? result.filter(hasLessons) : result));
   } catch (e) {

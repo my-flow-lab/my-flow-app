@@ -1,6 +1,7 @@
+import { chooseStudent } from "../diary/ui/StudentPicker";
 import { RecapCard } from "../diary/ui/recap/RecapStories";
 import { periods } from "../diary/domain/grades/periods.util";
-import { useDiary } from "../diary/state";
+import { useDiary, switchStudent } from "../diary/state";
 import { ProfileArt } from "../modules/components/ProfileArt";
 import { useText } from "../modules/stores/preferences.store";
 import { Link } from "react-router";
@@ -97,6 +98,22 @@ export const ProfilePage = () => {
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {profile.students && profile.students.length > 1 && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              className="mt-3 flex min-h-11 items-center gap-2 rounded-2xl bg-card px-4 font-medium active:bg-card-pressed"
+              onClick={async () => {
+                if (!profile.students) return;
+                const id = await chooseStudent(profile.students, profile.id);
+                if (id !== undefined && useDiary.getState().profile?.id === profile.id)
+                  switchStudent(id);
+              }}
+            >
+              {t("Сменить студента", "Switch student")}
+              <AltArrowRightIcon size={16} />
+            </button>
+          )}
           {statement?.departmentName && (
             <p className="mt-1 line-clamp-2 max-w-[36ch] text-balance text-sm text-secondary">
               {statement.departmentName}

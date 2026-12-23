@@ -1,14 +1,11 @@
+import { resolveLoginStudent, type StudentOption } from "./login-student.util";
 import { Capacitor, CapacitorCookies, CapacitorHttp } from "@capacitor/core";
 import { accountPath, diaryOrigin, loginPath, routes } from "./routes.util";
 import type { UserData } from "./contracts";
 import type { Person } from "./contracts/base.type";
 
-export type Profile = {
-  id: number;
-  group: string;
-  firstName: string;
-  lastName: string;
-  patronymic: string;
+export type Profile = StudentOption & {
+  students?: StudentOption[];
   college?: string;
   collegeName?: string;
 };
@@ -82,6 +79,7 @@ export class DiaryClient {
       headers: {
         ...headers,
         "X-Potok": "1",
+        ...(this.id && route !== "login" ? { "X-Potok-Student": String(this.id) } : {}),
         ...(this.token && route !== "login" ? { Authorization: "Bearer " + this.token } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -115,17 +113,19 @@ export class DiaryClient {
     }
     await CapacitorCookies.clearCookies({ url: diaryOrigin });
     const auth = await this.send<UserData>("login", loginPath, body);
-    const tenant = auth?.tenants?.[auth.tenantName];
-    const student = tenant?.studentRole?.students?.[0];
-    if (!student || typeof student.id !== "number") throw new DiaryError(401);
-    const account = await this.send<{ persons: Person[] }>("", accountPath);
-    const person = account.persons?.[0];
+    const selection = resolveLoginStudent(auth);
+    if (!selection) throw new DiaryError(401);
+    const { tenant, student, isParent } = selection;
+    const person = isParent
+      ? undefined
+      : (await this.send<{ persons: Person[] }>("", accountPath)).persons?.[0];
     this.id = student.id;
     return {
       id: this.id,
+      students: selection.students,
       group: student.groupName,
-      firstName: student.firstName || person?.firstName,
-      lastName: student.lastName || person?.lastName,
+      firstName: student.firstName || person?.firstName || "",
+      lastName: student.lastName || person?.lastName || "",
       patronymic: student.middleName || person?.middleName || "",
       college: tenant.settings?.organization?.abbreviation,
       collegeName: tenant.settings?.organization?.name || tenant.settings?.organization?.shortName,
@@ -143,6 +143,11 @@ export class DiaryClient {
       if (error instanceof DiaryError && [400, 403].includes(error.status))
         throw new DiaryError(401);
       throw error;
+    }
+    const selected = profile.students?.find((student) => student.id === oldId);
+    if (selected) {
+      profile = { ...profile, ...selected };
+      this.id = selected.id;
     }
     if (this.disposed || profile.id !== oldId || !profile.firstName || !profile.lastName) {
       await this.logout().catch(() => {});
@@ -180,10 +185,13 @@ export class DiaryClient {
     }
   }
 
-  async logout() {
+  detach() {
     this.disposed = true;
     this.credentials = undefined;
     this.updatedProfile = undefined;
+  }
+  async logout() {
+    this.detach();
     if (native) await CapacitorCookies.clearCookies({ url: diaryOrigin });
     else if (this.token) await this.send("logout", "", {});
     this.token = "";

@@ -1,3 +1,4 @@
+import { chooseStudent } from "../diary/ui/StudentPicker";
 import { signIn } from "../diary/state";
 import { DiaryError } from "../diary/api/diary-client.service";
 import { useState } from "react";
@@ -78,7 +79,7 @@ export const LoginPage = () => {
               setBusy(true);
               setError("");
               try {
-                await signIn(login, password);
+                if (!(await signIn(login, password, chooseStudent))) return;
                 navigate("/schedule", { replace: true });
               } catch (e) {
                 setError(

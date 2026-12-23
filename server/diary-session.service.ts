@@ -1,8 +1,9 @@
+import { resolveLoginStudent } from "../src/diary/api/login-student.util";
 import type { IncomingMessage } from "node:http";
 import { randomBytes } from "node:crypto";
 import { diaryOrigin, loginPath, accountPath } from "../src/diary/api/routes.util";
 
-type Session = { id: number; cookies: Map<string, string>; expires: number };
+type Session = { studentIds?: number[]; id: number; cookies: Map<string, string>; expires: number };
 
 // Cookie остаются в памяти прокси. Браузеру передаётся только временный идентификатор.
 export const sessions = new Map<string, Session>();
@@ -85,11 +86,12 @@ export async function login(req: IncomingMessage) {
       isRemember: false,
     }),
   );
-  const tenant = auth?.tenants?.[auth.tenantName];
-  const student = tenant?.studentRole?.students?.[0];
-  if (!Number.isSafeInteger(student?.id) || !session.cookies.size) throw new Status(401);
+  const selection = resolveLoginStudent(auth);
+  if (!selection || !session.cookies.size) throw new Status(401);
+  const { tenant, student, isParent } = selection;
   session.id = student.id;
-  const account = await upstream(session, accountPath);
+  session.studentIds = selection.students?.map((student) => student.id);
+  const account = isParent ? undefined : await upstream(session, accountPath);
   const person =
     account?.persons?.find(
       (p: { orgId: string }) => p.orgId === tenant.settings?.organization?.organizationId,
@@ -99,9 +101,10 @@ export async function login(req: IncomingMessage) {
   return {
     token,
     id: session.id,
+    students: selection.students,
     group: student.groupName,
-    firstName: student.firstName || person?.firstName,
-    lastName: student.lastName || person?.lastName,
+    firstName: student.firstName || person?.firstName || "",
+    lastName: student.lastName || person?.lastName || "",
     patronymic: student.middleName || person?.middleName || "",
     college: tenant.settings?.organization?.abbreviation,
     collegeName: tenant.settings?.organization?.name || tenant.settings?.organization?.shortName,

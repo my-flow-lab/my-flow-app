@@ -1,7 +1,8 @@
 import { checks, hasGradeChecks } from "../integrations/grade-checks.service";
 import { clearLocalTests } from "../notifications/notification-tests.store";
 import { close } from "../../modules/libs/bottom-sheet";
-import { DiaryClient, DiaryError } from "../api/diary-client.service";
+import type { StudentOption } from "../api/login-student.util";
+import { DiaryClient, DiaryError, type Profile } from "../api/diary-client.service";
 import { news } from "../domain";
 import type {
   AcademicRecord,
@@ -112,7 +113,33 @@ export function logoutDiary() {
   return cleanup;
 }
 
-export async function signIn(login: string, password: string) {
+function activateStudent(client: DiaryClient, profile: Profile) {
+  active?.detach();
+  pending.clear();
+  lastRefresh = 0;
+  active = client;
+  set({ ...empty, profile }, true);
+  saveCache();
+  void refreshDiary();
+}
+
+export function switchStudent(studentId: number) {
+  const profile = useDiary.getState().profile;
+  const selected = profile?.students?.find((student) => student.id === studentId);
+  const session = active?.snapshot();
+  if (!profile || !selected || !session || profile.id === studentId) return;
+  const client = newClient();
+  client.restore({ ...session, id: studentId });
+  clearLocalTests();
+  dismiss("schedule-change");
+  activateStudent(client, { ...profile, ...selected });
+}
+
+export async function signIn(
+  login: string,
+  password: string,
+  chooseStudent: (students: StudentOption[]) => Promise<number | undefined>,
+) {
   if (active) await logoutDiary();
   await cleanup;
   if (!login || !password) throw Error("Введите логин и пароль");
@@ -122,10 +149,18 @@ export async function signIn(login: string, password: string) {
     await client.logout().catch(() => {});
     throw new DiaryError(422);
   }
-  active = client;
-  set({ ...empty, profile }, true);
-  saveCache();
-  void refreshDiary();
+  if (profile.students?.length) {
+    const id = await chooseStudent(profile.students);
+    const selected = profile.students.find((student) => student.id === id);
+    const session = client.snapshot();
+    if (!selected || !session) {
+      await client.logout().catch(() => {});
+      return false;
+    }
+    client.restore({ ...session, id: selected.id });
+    activateStudent(client, { ...profile, ...selected });
+  } else activateStudent(client, profile);
+  return true;
 }
 
 function failed(client: DiaryClient, key: string, error: unknown) {

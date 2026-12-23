@@ -51,13 +51,23 @@ final class GradeReport {
             if (!response.isSuccessful())
                 return null;
             JSONObject auth = new JSONObject(response.body().string());
-            int student = auth.getJSONObject("tenants")
-                                  .getJSONObject(auth.getString("tenantName"))
-                                  .getJSONObject("studentRole")
-                                  .getJSONArray("students")
-                                  .getJSONObject(0)
-                                  .getInt("id");
-            if (student != owner)
+            JSONObject tenant = auth.getJSONObject("tenants")
+                    .getJSONObject(auth.getString("tenantName"));
+            boolean found = false;
+            for (String key : new String[] {"studentRole", "parentRole"}) {
+                JSONObject role = tenant.optJSONObject(key);
+                JSONArray students = role == null ? null : role.optJSONArray("students");
+                if (students == null) continue;
+                for (int i = 0; i < students.length(); i++) {
+                    JSONObject student = students.optJSONObject(i);
+                    if (student != null && student.optLong("id", -1) == owner) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (found) break;
+            }
+            if (!found)
                 return null;
             for (Cookie cookie : Cookie.parseAll(renew.url(), response.headers()))
                 if (cookie.matches(request.build().url()))

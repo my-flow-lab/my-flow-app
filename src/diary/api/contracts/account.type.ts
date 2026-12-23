@@ -80,6 +80,7 @@ export interface Dashboard {
 export type TenantName = string;
 
 export interface AuthStudent extends Person {
+  id: number;
   groupId: number;
   groupName: string;
 }
@@ -90,10 +91,15 @@ export interface Tenants {
     isTrusted: boolean;
     lastName: string;
     middleName: string;
-    studentRole: {
+    studentRole?: {
       students: AuthStudent[];
       id: number;
       studentGroupId: number;
+    };
+    parentRole?: {
+      id: number;
+      children: Person[];
+      students: AuthStudent[];
     };
     settings: {
       organization: Organization;
